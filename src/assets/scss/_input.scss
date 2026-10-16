@@ -35,6 +35,10 @@
   max-height: 425px;
 }
 
+.label-nowrap {
+  white-space: nowrap;
+}
+
 // Groepseigen gegeven van het type "groep": een zuiver visueel label met een
 // lijntje ervoor en erna, i.p.v. een echt invoerveld
 .veld-groep-lijn {
