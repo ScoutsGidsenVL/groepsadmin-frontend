@@ -69,6 +69,15 @@
         class="text-align-left"
       >
       </BaseDropdown>
+      <div
+        v-if="veld.type === 'groep' && !steekkaart"
+        class="veld-groep-lijn mb-1"
+        :class="ruimteBovenGroep(index)"
+      >
+        <span class="veld-groep-lijn-kort"></span>
+        <label class="text-align-left">{{ veld.label }}</label>
+        <span class="veld-groep-lijn-rest"></span>
+      </div>
       <BaseTextArea
         v-if="veld.type === 'tekst_meerdere_lijnen'"
         v-model="waarde[veld.id]"
@@ -128,6 +137,7 @@ export default {
       isChecked,
       changeValue,
       vulOpties,
+      ruimteBovenGroep,
     } = DynamischVeldService.dynamischVeldSpace(props);
 
     return {
@@ -135,6 +145,7 @@ export default {
       isChecked,
       changeValue,
       vulOpties,
+      ruimteBovenGroep,
     };
   },
 };

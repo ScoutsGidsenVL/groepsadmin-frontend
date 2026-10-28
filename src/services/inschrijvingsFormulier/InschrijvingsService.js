@@ -239,8 +239,8 @@ export default {
 
     const v = useVuelidate(rules, state);
 
-    // Types die DynamischVeldVoorAanvraag effectief rendert; een veld dat
-    // niet in de lijst staat of dat het lid niet mag wijzigen toont niets
+    // Types die het lid op het formulier kan invullen. Een veld van een ander
+    // type of dat het lid niet mag wijzigen, verschijnt niet op het formulier.
     const ONDERSTEUNDE_VELDTYPES = [
       "tekst",
       "vinkje",
@@ -248,20 +248,40 @@ export default {
       "tekst_meerdere_lijnen",
     ];
 
-    const heeftZichtbareGroepseigenVelden = computed(() => {
+    const isInvulbaarVeld = (veld) =>
+      veld.kanLidWijzigen && ONDERSTEUNDE_VELDTYPES.includes(veld.type);
+
+    // Een veld van het type "groep" is een tussentitel. Die verschijnt enkel
+    // als er tot de volgende tussentitel minstens één invulbaar veld volgt.
+    const zichtbareGroepseigenVelden = computed(() => {
       if (!Array.isArray(state.groepseigenVelden)) {
-        return false;
+        return [];
       }
-      return state.groepseigenVelden.some(
-        (veld) =>
-          veld.kanLidWijzigen && ONDERSTEUNDE_VELDTYPES.includes(veld.type)
-      );
+      const zichtbaar = [];
+      let tussentitel = null;
+      state.groepseigenVelden.forEach((veld) => {
+        if (veld.type === "groep") {
+          tussentitel = veld;
+        } else if (isInvulbaarVeld(veld)) {
+          if (tussentitel) {
+            zichtbaar.push(tussentitel);
+            tussentitel = null;
+          }
+          zichtbaar.push(veld);
+        }
+      });
+      return zichtbaar;
     });
+
+    const heeftZichtbareGroepseigenVelden = computed(
+      () => zichtbareGroepseigenVelden.value.length > 0
+    );
 
     return {
       state,
       v,
       opslaan,
+      zichtbareGroepseigenVelden,
       heeftZichtbareGroepseigenVelden,
     };
   },

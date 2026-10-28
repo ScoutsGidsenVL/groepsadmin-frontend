@@ -7,7 +7,12 @@
         </div>
       </template>
       <template #content>
-        <div v-for="(geg, index) in gegVelden" :key="index" class="ml-2">
+        <div
+          v-for="(geg, index) in gegVelden"
+          :key="index"
+          class="ml-2"
+          :class="{ 'mt-4': index > 0 && geg.type === 'groep' }"
+        >
           <dynamisch-veld
             :veld="gegVelden[index]"
             :model-value="gegVelden[index]"

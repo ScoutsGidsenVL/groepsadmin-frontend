@@ -44,7 +44,7 @@
             </div>
             <groepseigen-gegevens
               v-if="heeftZichtbareGroepseigenVelden"
-              v-model="groepseigenVelden"
+              :model-value="zichtbareGroepseigenVelden"
               :title="'Groepseigen gegevens'"
               :groepsnummer="groepsnummer"
             ></groepseigen-gegevens>
@@ -91,12 +91,14 @@ export default {
       state,
       v,
       opslaan,
+      zichtbareGroepseigenVelden,
       heeftZichtbareGroepseigenVelden,
     } = InschrijvingsService.inschrijvingsSpace();
     return {
       ...toRefs(state),
       v,
       opslaan,
+      zichtbareGroepseigenVelden,
       heeftZichtbareGroepseigenVelden,
     };
   },

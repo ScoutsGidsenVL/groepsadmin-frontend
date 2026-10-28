@@ -32,6 +32,11 @@
         class="text-align-left"
       >
       </BaseDropdown>
+      <div v-if="veld.type === 'groep'" class="veld-groep-lijn mb-1">
+        <span class="veld-groep-lijn-kort"></span>
+        <label class="text-align-left">{{ veld.label }}</label>
+        <span class="veld-groep-lijn-rest"></span>
+      </div>
       <BaseTextArea
         v-if="veld.type === 'tekst_meerdere_lijnen' && veld.kanLidWijzigen"
         v-model="waarde[veld.id]"
