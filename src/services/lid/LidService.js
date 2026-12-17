@@ -7,6 +7,7 @@ import { useStore } from "vuex";
 import { useVuelidate } from "@vuelidate/core";
 import { computed, onMounted, watch, ref } from "vue";
 import RestService from "@/services/api/RestService";
+import Bevestiging from "@/services/api/Bevestiging";
 import specialeFuncties from "@/services/functies/SpecialeFuncties";
 import rechtenService from "@/services/rechten/rechtenService";
 import _ from "lodash";
@@ -400,7 +401,7 @@ export default {
 
     const saveLid = (confirmVGA, vga) => {
       state.loadingLid = true;
-      let bevestig = true;
+      const originaleGeboortedatum = state.lid.vgagegevens.geboortedatum;
 
       if (state.gewijzigdLid.vgagegevens) {
         var geboortedatum = new Date(state.lid.vgagegevens.geboortedatum);
@@ -433,40 +434,73 @@ export default {
       }
 
       if (!vga || (vga && confirmVGA)) {
-        state.loadingLid = true;
-        RestService.updateLid(state.lid.id, state.gewijzigdLid, bevestig)
-          .then((res) => {
-            state.lid = res.data;
-            state.lid.vgagegevens.geboortedatum = DateUtil.formatGeboortedatum(
-              state.lid.vgagegevens.geboortedatum
-            );
-            if (res.status === 200) {
-              toast.add({
-                severity: "success",
-                summary: "Wijzigingen",
-                detail: "Wijzigingen lid opgeslagen",
-                life: 2000,
-              });
-              if (vga && confirmVGA) {
-                keycloak.logout();
-              }
-            }
-            state.changes = false;
-          })
-          .catch((error) => {
-            console.log(error);
-            toast.add({
-              severity: "warn",
-              summary: "Probleem",
-              detail: "Validatie probleem",
-              life: 3000,
-            });
-          })
-          .finally(() => {
-            state.changes = false;
-            getLid(state.lid.id);
-          });
+        // Enkel bij een nieuwe functie kan de backend een vraag stellen die hier nog
+        // niet gesteld is (bv. of een te jong lid in het eerste leerjaar zit).
+        // De VGA-wissel is hierboven al bevestigd.
+        const nieuweFunctie = (state.gewijzigdLid.functies || []).some(
+          (functie) => functie.temp === "tijdelijk"
+        );
+        bewaarLid(vga, vga || !nieuweFunctie, originaleGeboortedatum);
       }
+    };
+
+    const bewaarLid = (vga, bevestig, originaleGeboortedatum) => {
+      state.loadingLid = true;
+      let wachtOpBevestiging = false;
+      RestService.updateLid(state.lid.id, state.gewijzigdLid, bevestig)
+        .then((res) => {
+          state.lid = res.data;
+          state.lid.vgagegevens.geboortedatum = DateUtil.formatGeboortedatum(
+            state.lid.vgagegevens.geboortedatum
+          );
+          if (res.status === 200) {
+            toast.add({
+              severity: "success",
+              summary: "Wijzigingen",
+              detail: "Wijzigingen lid opgeslagen",
+              life: 2000,
+            });
+            if (vga) {
+              keycloak.logout();
+            }
+          }
+          state.changes = false;
+        })
+        .catch((error) => {
+          const vraag = Bevestiging.getVraag(error);
+          if (vraag && !bevestig) {
+            wachtOpBevestiging = true;
+            confirm.require({
+              message: vraag,
+              header: "Bevestigen",
+              icon: "pi pi-exclamation-triangle",
+              acceptLabel: "Ja",
+              rejectLabel: "Nee",
+              accept: () => {
+                bewaarLid(vga, true, originaleGeboortedatum);
+              },
+              reject: () => {
+                state.lid.vgagegevens.geboortedatum = originaleGeboortedatum;
+              },
+            });
+            return;
+          }
+          console.log(error);
+          toast.add({
+            severity: "warn",
+            summary: "Probleem",
+            detail: "Validatie probleem",
+            life: 3000,
+          });
+        })
+        .finally(() => {
+          if (wachtOpBevestiging) {
+            state.loadingLid = false;
+            return;
+          }
+          state.changes = false;
+          getLid(state.lid.id);
+        });
     };
 
     const changeGeg = (veld, waarde, groep) => {

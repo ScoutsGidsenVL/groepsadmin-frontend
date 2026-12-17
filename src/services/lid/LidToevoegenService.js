@@ -3,10 +3,12 @@ import { onMounted, watch } from "vue";
 import { useVuelidate } from "@vuelidate/core";
 import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import useEmitter from "@/services/utils/useEmitter";
+import { useConfirm } from "primevue/useconfirm";
 import { useToast } from "primevue/usetoast";
 import { useStore } from "vuex";
 import rechtenService from "@/services/rechten/rechtenService";
 import RestService from "@/services/api/RestService";
+import Bevestiging from "@/services/api/Bevestiging";
 import DateUtil from "@/services/dates/DateUtil";
 
 let _ = require("lodash");
@@ -16,6 +18,7 @@ export default {
     const rules = {};
     const emitter = useEmitter();
     const toast = useToast();
+    const confirm = useConfirm();
     const store = useStore();
     const router = useRouter();
     const route = useRoute();
@@ -260,7 +263,14 @@ export default {
       Reflect.deleteProperty(state.lid, "verbondsgegevens");
       Reflect.deleteProperty(state.lid, "groepseigenVeldenAanvraag");
 
-      RestService.saveNieuwLid(state.lid)
+      bewaarNieuwLid(originaleGeboortedatum, false);
+    };
+
+    const bewaarNieuwLid = (originaleGeboortedatum, bevestig) => {
+      state.loadingLid = true;
+      let wachtOpBevestiging = false;
+
+      RestService.saveNieuwLid(state.lid, bevestig)
         .then((res) => {
           if (res.status === 201) {
             toast.add({
@@ -290,6 +300,24 @@ export default {
           }
         })
         .catch((error) => {
+          const vraag = Bevestiging.getVraag(error);
+          if (vraag && !bevestig) {
+            wachtOpBevestiging = true;
+            confirm.require({
+              message: vraag,
+              header: "Bevestigen",
+              icon: "pi pi-exclamation-triangle",
+              acceptLabel: "Ja",
+              rejectLabel: "Nee",
+              accept: () => {
+                bewaarNieuwLid(originaleGeboortedatum, true);
+              },
+              reject: () => {
+                state.lid.vgagegevens.geboortedatum = originaleGeboortedatum;
+              },
+            });
+            return;
+          }
           state.lid.vgagegevens.geboortedatum = originaleGeboortedatum;
           toast.add({
             severity: "warn",
@@ -299,8 +327,11 @@ export default {
           });
         })
         .finally(() => {
-          state.changes = false;
           state.loadingLid = false;
+          if (wachtOpBevestiging) {
+            return;
+          }
+          state.changes = false;
           store.commit("setGoedTeKeurenLid", null);
           store.commit("setBroerZusLid", null);
         });
