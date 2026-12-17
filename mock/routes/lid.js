@@ -757,6 +757,19 @@ module.exports = function (router, db) {
         "Voornaam en achternaam zijn verplicht."
       );
     }
+    // Zelfde vraag als de backend bij een lid dat pas volgend kalenderjaar 6 wordt
+    const nu = new Date();
+    const leeftijd =
+      nu.getFullYear() -
+      Number(String(normaliseerDatum(vga.geboortedatum)).slice(0, 4)) -
+      (nu.getMonth() < 7 ? 1 : 0);
+    if (leeftijd === 5 && req.query.bevestig !== "true") {
+      return res.status(400).json({
+        boodschap:
+          "Dit lid is te jong om aan te sluiten. Ben je zeker dat dit lid in het eerste leerjaar zit?",
+        vraag: "Ben je zeker?",
+      });
+    }
     const nr = Object.keys(db.leden).length + 1;
     const id = nieuwId("mock-lid-nieuw");
     const groep =

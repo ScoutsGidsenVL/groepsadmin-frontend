@@ -163,8 +163,8 @@ export default {
     return apiClient().post(baseUrl + "sjabloon/etiket", sjabloon);
   },
 
-  saveNieuwLid(lid) {
-    return apiClient().post(baseUrl + "lid?bevestig=" + true, lid);
+  saveNieuwLid(lid, bevestig) {
+    return apiClient().post(baseUrl + "lid?bevestig=" + bevestig, lid);
   },
 
   getKolomType() {
