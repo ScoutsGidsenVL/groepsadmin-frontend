@@ -118,7 +118,7 @@
             :error-message="v.lid.email.email.$message"
           ></BaseInput>
           <BaseInputTelefoon
-            :disabled="!eigenProfiel && !nieuwLid"
+            :disabled="kanNietBewerken"
             v-model="v.lid.persoonsgegevens.gsm.$model"
             label="GSM"
             type="text"
