@@ -124,18 +124,21 @@
                             </div>
                           </div>
                         </div>
-                        <BaseCheckbox
-                          v-model="element.kanLidWijzigen"
-                          label="Persoon kan zelf wijzigen"
-                        ></BaseCheckbox>
-                        <BaseCheckbox
-                          v-model="element.kanLeidingWijzigen"
-                          label="Alle leiding kan wijzigen"
-                        ></BaseCheckbox>
-                        <BaseTextArea
-                          v-model="element.beschrijving"
-                          label="Helpinstructie"
-                        ></BaseTextArea>
+                        <!-- Deze instellingen hebben geen effect op een divider (type groep) -->
+                        <template v-if="element.type !== 'groep'">
+                          <BaseCheckbox
+                            v-model="element.kanLidWijzigen"
+                            label="Persoon kan zelf wijzigen"
+                          ></BaseCheckbox>
+                          <BaseCheckbox
+                            v-model="element.kanLeidingWijzigen"
+                            label="Alle leiding kan wijzigen"
+                          ></BaseCheckbox>
+                          <BaseTextArea
+                            v-model="element.beschrijving"
+                            label="Helpinstructie"
+                          ></BaseTextArea>
+                        </template>
                       </div>
                     </div>
                   </div>
@@ -236,7 +239,8 @@
                             </div>
                           </div>
                         </div>
-                        <div class="row">
+                        <!-- Deze instellingen hebben geen effect op een divider (type groep) -->
+                        <div v-if="element.type !== 'groep'" class="row">
                           <BaseCheckbox
                             v-model="element.kanLidWijzigen"
                             label="Persoon kan zelf wijzigen"
