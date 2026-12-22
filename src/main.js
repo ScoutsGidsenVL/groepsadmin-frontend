@@ -34,7 +34,6 @@ import "primevue/resources/primevue.min.css"; //core css
 import "primeicons/primeicons.css"; //icons
 import "primeflex/primeflex.css";
 import "./assets/global.scss";
-import "bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import ToastService from "primevue/toastservice";
 import GoogleMaps from "@/services/google/GoogleMaps";
